@@ -53,6 +53,7 @@ class Phase1FoundationTest {
     void shouldEnforceJobStatusStateMachineRules() {
         assertThat(JobStatus.PENDING.canTransitionTo(JobStatus.QUEUED)).isTrue();
         assertThat(JobStatus.QUEUED.canTransitionTo(JobStatus.RUNNING)).isTrue();
+        assertThat(JobStatus.QUEUED.canTransitionTo(JobStatus.SUCCEEDED)).isTrue();
         assertThat(JobStatus.RUNNING.canTransitionTo(JobStatus.SUCCEEDED)).isTrue();
         assertThat(JobStatus.SUCCEEDED.canTransitionTo(JobStatus.RUNNING)).isFalse();
         assertThat(JobStatus.FAILED.isTerminal()).isTrue();

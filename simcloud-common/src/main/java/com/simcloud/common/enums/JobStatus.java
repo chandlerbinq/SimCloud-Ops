@@ -18,7 +18,7 @@ public enum JobStatus {
         }
         return switch (this) {
             case PENDING -> target == QUEUED || target == RUNNING || target == FAILED || target == CANCELLED;
-            case QUEUED -> target == RUNNING || target == FAILED || target == CANCELLED;
+            case QUEUED -> target == RUNNING || target == SUCCEEDED || target == FAILED || target == CANCELLED;
             case RUNNING -> target == SUCCEEDED || target == FAILED || target == CANCELLED;
             case SUCCEEDED, FAILED, CANCELLED -> false;
         };
