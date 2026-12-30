@@ -47,3 +47,13 @@ simcloud:
   desktop:
     guacamole-url: ${GUACAMOLE_URL:http://localhost:8085/guacamole}
     secret-key: ${GUACAMOLE_SECRET_KEY:simcloud-dev-guac-secret-key-2026}
+  scheduler:
+    slurm:
+      mode: ${SIMCLOUD_SLURM_MODE:mock}
+      host: ${SIMCLOUD_SLURM_HOST:}
+      port: ${SIMCLOUD_SLURM_PORT:22}
+      user: ${SIMCLOUD_SLURM_USER:root}
+      key-path: ${SIMCLOUD_SLURM_SSH_KEY_PATH:}
+      partition: ${SIMCLOUD_SLURM_PARTITION:batch}
+      work-dir: ${SIMCLOUD_SLURM_WORK_DIR:/data/slurm-smoke}
+      command-timeout-seconds: ${SIMCLOUD_SLURM_TIMEOUT_SECONDS:30}

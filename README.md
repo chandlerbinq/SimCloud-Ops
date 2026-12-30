@@ -76,6 +76,14 @@ java -jar simcloud-web\target\simcloud-web-1.0.0-SNAPSHOT.jar `
 | `SIMCLOUD_JWT_EXPIRE_SECONDS` | 登录令牌有效期（秒） | `43200`（12 小时） |
 | `GUACAMOLE_URL` | Guacamole 前端访问地址（生成桌面连接链接） | `http://localhost:8085/guacamole` |
 | `GUACAMOLE_SECRET_KEY` | 桌面会话票据签名密钥 | 开发态默认密钥，生产必须覆盖 |
+| `SIMCLOUD_SLURM_MODE` | Slurm 适配器模式：`mock`（本地模拟）/ `ssh`（真实 Slurm） | `mock` |
+| `SIMCLOUD_SLURM_HOST` | Slurm 控制器/登录节点 SSH 地址（ssh 模式必填） | 空 |
+| `SIMCLOUD_SLURM_PORT` | Slurm 控制器 SSH 端口 | `22` |
+| `SIMCLOUD_SLURM_USER` | Slurm 控制器 SSH 用户 | `root` |
+| `SIMCLOUD_SLURM_SSH_KEY_PATH` | 本机 SSH 私钥文件路径（ssh 模式推荐配置） | 回退 `SIMCLOUD_SSH_KEY_PATH` |
+| `SIMCLOUD_SLURM_PARTITION` | 默认分区（作业未指定 QUEUE 时） | `batch` |
+| `SIMCLOUD_SLURM_WORK_DIR` | 默认远端工作目录（作业未指定 CASE_DIR 时） | `/data/slurm-smoke` |
+| `SIMCLOUD_SLURM_TIMEOUT_SECONDS` | 单次远端 Slurm 命令超时（秒） | `30` |
 
 ## 设计要点
 
@@ -91,5 +99,5 @@ java -jar simcloud-web\target\simcloud-web-1.0.0-SNAPSHOT.jar `
 
 - 仅内置 `admin` / `engineer` 两个演示账号，默认密码与开发态 JWT 密钥写在代码/配置中，生产环境必须通过 `SIMCLOUD_JWT_SECRET` 等环境变量覆盖；暂无注册、改密、用户启停接口及用户管理页面（`/api/v1/auth/users` 仅管理员可查）。
 - Guacamole 网关未部署，目前只签发带签名的连接地址。
-- Slurm / LSF 适配器按接口实现，仅用 Mock 验证，未连接真实集群。
+- Slurm 适配器支持 `mock` / `ssh` 两种模式：`ssh` 模式通过 OpenSSH 执行 `sbatch / sacct / squeue / scancel / tail`，默认仍为 `mock`；LSF 适配器仅用 Mock 验证，未连接真实集群。
 - 前端已配置 Vitest 单元/组件测试（`npm test`，14 个用例）与 vue-router 路由级懒加载（6 个工作区独立 chunk），Element Plus 已改为按需注册组件。
