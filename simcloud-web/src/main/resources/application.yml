@@ -44,3 +44,6 @@ simcloud:
     base-url: https://api.deepseek.com
     model: deepseek-chat
     api-key: ${DEEPSEEK_API_KEY:}
+  desktop:
+    guacamole-url: ${GUACAMOLE_URL:http://localhost:8085/guacamole}
+    secret-key: ${GUACAMOLE_SECRET_KEY:simcloud-dev-guac-secret-key-2026}

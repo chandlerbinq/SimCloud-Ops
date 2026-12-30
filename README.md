@@ -74,6 +74,8 @@ java -jar simcloud-web\target\simcloud-web-1.0.0-SNAPSHOT.jar `
 | `SIMCLOUD_AUTH_ENABLED` | 是否启用 JWT 登录与角色校验 | `true`（启用） |
 | `SIMCLOUD_JWT_SECRET` | JWT HS256 签名密钥 | 使用开发态默认密钥，生产必须覆盖 |
 | `SIMCLOUD_JWT_EXPIRE_SECONDS` | 登录令牌有效期（秒） | `43200`（12 小时） |
+| `GUACAMOLE_URL` | Guacamole 前端访问地址（生成桌面连接链接） | `http://localhost:8085/guacamole` |
+| `GUACAMOLE_SECRET_KEY` | 桌面会话票据签名密钥 | 开发态默认密钥，生产必须覆盖 |
 
 ## 设计要点
 
@@ -90,4 +92,4 @@ java -jar simcloud-web\target\simcloud-web-1.0.0-SNAPSHOT.jar `
 - 仅内置 `admin` / `engineer` 两个演示账号，默认密码与开发态 JWT 密钥写在代码/配置中，生产环境必须通过 `SIMCLOUD_JWT_SECRET` 等环境变量覆盖；暂无注册、改密、用户启停接口及用户管理页面（`/api/v1/auth/users` 仅管理员可查）。
 - Guacamole 网关未部署，目前只签发带签名的连接地址。
 - Slurm / LSF 适配器按接口实现，仅用 Mock 验证，未连接真实集群。
-- 前端暂无自动化测试，构建产物有一个约 1.2 MB 的大 chunk，尚未做路由级拆分。
+- 前端已配置 Vitest 单元/组件测试（`npm test`，14 个用例）与 vue-router 路由级懒加载（6 个工作区独立 chunk），Element Plus 已改为按需注册组件。
