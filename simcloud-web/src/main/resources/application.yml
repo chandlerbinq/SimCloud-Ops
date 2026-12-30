@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: simcloud-ops
+  profiles:
+    default: dev
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:h2:mem:simcloud_ops;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      encoding: UTF-8
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+simcloud:
+  env-mode: dev-h2
+  auth:
+    enabled: ${SIMCLOUD_AUTH_ENABLED:true}
+    jwt-secret: ${SIMCLOUD_JWT_SECRET:SimCloudOps-Dev-JWT-Secret-Key-Change-In-Prod-2026!}
+    expire-seconds: ${SIMCLOUD_JWT_EXPIRE_SECONDS:43200}
+  ai:
+    provider: deepseek
+    base-url: https://api.deepseek.com
+    model: deepseek-chat
+    api-key: ${DEEPSEEK_API_KEY:}

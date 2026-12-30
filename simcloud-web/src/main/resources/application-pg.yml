@@ -1,0 +1,14 @@
+# 生产 / 远程 Ubuntu 26.04 虚拟机 PostgreSQL 模式：
+# 启动命令：java -jar simcloud-web.jar --spring.profiles.active=pg
+spring:
+  datasource:
+    url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/${PG_DB:simcloud_ops}
+    driver-class-name: org.postgresql.Driver
+    username: ${PG_USER:simcloud}
+    password: ${PG_PASSWORD:simcloud123}
+  sql:
+    init:
+      mode: always
+
+simcloud:
+  env-mode: postgres

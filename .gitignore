@@ -1,0 +1,29 @@
+# Maven / Java
+target/
+*.jar
+*.war
+*.log
+.mvn/timing.properties
+.idea/
+*.iml
+.vscode/
+
+# Node / Vue
+simcloud-ui/node_modules/
+simcloud-ui/dist/
+simcloud-ui/.env.local
+.npm-cache/
+
+# Local runtime & secrets
+.env
+*.local.yml
+data/
+logs/
+
+# Learning / resume documents (kept local, not uploaded)
+learning/
+
+# Keys
+*.pem
+*.key
+*.ppk
