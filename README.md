@@ -25,8 +25,7 @@ SimCloud-Ops/
 ├── simcloud-core/       # 领域模型、Mapper，以及 ops / cae / scheduler / policy / ai / desktop / auth 服务
 ├── simcloud-web/        # 启动入口、REST / SSE / MCP 控制器、认证拦截器、OpenAPI、DDL 与种子数据
 ├── simcloud-ui/         # Vue 3 管理控制台
-├── deploy/              # 远程 Ubuntu 轻量部署（PostgreSQL + pgvector）
-└── learning/            # 分阶段学习文档
+└── deploy/              # 远程 Ubuntu 轻量部署（PostgreSQL + pgvector）
 ```
 
 ## 快速启动（离线、零依赖 dev 模式）
@@ -92,13 +91,3 @@ java -jar simcloud-web\target\simcloud-web-1.0.0-SNAPSHOT.jar `
 - Guacamole 网关未部署，目前只签发带签名的连接地址。
 - Slurm / LSF 适配器按接口实现，仅用 Mock 验证，未连接真实集群。
 - 前端暂无自动化测试，构建产物有一个约 1.2 MB 的大 chunk，尚未做路由级拆分。
-
-## 学习文档
-
-- [01 项目骨架与数据库设计](learning/01-项目骨架与数据库设计.md)
-- [02 虚拟线程并发巡检与 SSH 部署](learning/02-虚拟线程并发巡检与SSH部署.md)
-- [03 声明式 CAE 应用集成与作业调度](learning/03-声明式CAE应用集成与作业调度.md)
-- [04 Spring AI 与 MCP 智能排障审批网关](learning/04-SpringAI与MCP智能排障审批网关.md)
-- [05 远程桌面鉴权与前后端联调](learning/05-远程桌面鉴权与前后端联调.md)
-- [06 简历描述与面试讲解稿](learning/06-简历描述与面试讲解稿.md)
-- [07 认证与 RBAC 角色权限控制](learning/07-认证与RBAC角色权限控制.md)
