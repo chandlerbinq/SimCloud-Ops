@@ -46,6 +46,7 @@ services:
     image: guacamole/guacamole:1.5.5
     container_name: simcloud-guacamole-db-init
     profiles: ["desktop", "full"]
+    user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - "/opt/guacamole/bin/initdb.sh --postgresql > /initdb/01-guacamole-schema.sql"
