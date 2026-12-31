@@ -18,6 +18,7 @@ public class DesktopSession {
     private String ownerUser;
     private String status;
     private String tokenHash;
+    private String guacamoleConnectionId;
     private LocalDateTime expiresAt;
     private LocalDateTime lastHeartbeatAt;
     private LocalDateTime createdAt;
@@ -36,6 +37,8 @@ public class DesktopSession {
     public void setStatus(String status) { this.status = status; }
     public String getTokenHash() { return tokenHash; }
     public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
+    public String getGuacamoleConnectionId() { return guacamoleConnectionId; }
+    public void setGuacamoleConnectionId(String guacamoleConnectionId) { this.guacamoleConnectionId = guacamoleConnectionId; }
     public LocalDateTime getExpiresAt() { return expiresAt; }
     public void setExpiresAt(LocalDateTime expiresAt) { this.expiresAt = expiresAt; }
     public LocalDateTime getLastHeartbeatAt() { return lastHeartbeatAt; }

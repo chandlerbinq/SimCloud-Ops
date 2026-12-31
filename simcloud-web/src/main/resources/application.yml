@@ -45,7 +45,14 @@ simcloud:
     model: deepseek-chat
     api-key: ${DEEPSEEK_API_KEY:}
   desktop:
+    mode: ${SIMCLOUD_DESKTOP_MODE:mock}
     guacamole-url: ${GUACAMOLE_URL:http://localhost:8085/guacamole}
+    guacamole-api-url: ${GUACAMOLE_API_URL:}
+    guacamole-service-username: ${GUACAMOLE_SERVICE_USERNAME:}
+    guacamole-service-password: ${GUACAMOLE_SERVICE_PASSWORD:}
+    guacamole-data-source: ${GUACAMOLE_DATA_SOURCE:}
+    target-username: ${GUACAMOLE_TARGET_USERNAME:}
+    target-password: ${GUACAMOLE_TARGET_PASSWORD:}
     secret-key: ${GUACAMOLE_SECRET_KEY:simcloud-dev-guac-secret-key-2026}
   scheduler:
     slurm:

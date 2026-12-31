@@ -10,6 +10,8 @@ import com.simcloud.core.entity.ClusterNode;
 import com.simcloud.core.entity.DesktopSession;
 import com.simcloud.core.mapper.DesktopSessionMapper;
 import com.simcloud.core.ops.NodeManagementService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -35,18 +37,24 @@ import java.util.UUID;
 @Service
 public class DesktopSessionService {
 
+    private static final Logger log = LoggerFactory.getLogger(DesktopSessionService.class);
+
     private final DesktopSessionMapper sessionMapper;
     private final NodeManagementService nodeService;
     private final ObjectMapper objectMapper;
     private final String guacamoleBaseUrl;
     private final String secretKey;
+    private final String desktopMode;
+    private final GuacamoleRestClient guacamoleRestClient;
 
     public DesktopSessionService(
             DesktopSessionMapper sessionMapper,
             NodeManagementService nodeService,
             ObjectMapper objectMapper,
             @Value("${simcloud.desktop.guacamole-url:http://localhost:8085/guacamole}") String guacamoleBaseUrl,
-            @Value("${simcloud.desktop.secret-key:simcloud-dev-guac-secret-key-2026}") String secretKey) {
+            @Value("${simcloud.desktop.secret-key:simcloud-dev-guac-secret-key-2026}") String secretKey,
+            @Value("${simcloud.desktop.mode:mock}") String desktopMode,
+            GuacamoleRestClient guacamoleRestClient) {
         this.sessionMapper = sessionMapper;
         this.nodeService = nodeService;
         this.objectMapper = objectMapper;
@@ -54,6 +62,8 @@ public class DesktopSessionService {
                 ? guacamoleBaseUrl.substring(0, guacamoleBaseUrl.length() - 1)
                 : guacamoleBaseUrl;
         this.secretKey = secretKey;
+        this.desktopMode = desktopMode == null ? "mock" : desktopMode.trim().toLowerCase();
+        this.guacamoleRestClient = guacamoleRestClient;
     }
 
     public List<DesktopSession> listAll() {
@@ -73,8 +83,20 @@ public class DesktopSessionService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime expiresAt = now.plusMinutes(ttl);
 
-        String signedToken = buildSignedGuacamoleToken(sessionKey, node, protocol, owner, expiresAt);
-        String tokenHash = sha256Hex(signedToken);
+        String signedToken;
+        String tokenHash;
+        String launchUrl;
+        String connectionId = null;
+        if ("guacamole".equals(desktopMode)) {
+            connectionId = guacamoleRestClient.createConnection(sessionKey, node, protocol, owner);
+            signedToken = connectionId;
+            tokenHash = sha256Hex(connectionId + ":" + sessionKey);
+            launchUrl = guacamoleRestClient.buildLaunchUrl(connectionId);
+        } else {
+            signedToken = buildSignedGuacamoleToken(sessionKey, node, protocol, owner, expiresAt);
+            tokenHash = sha256Hex(signedToken);
+            launchUrl = guacamoleBaseUrl + "/#/?token=" + signedToken;
+        }
 
         DesktopSession session = new DesktopSession();
         session.setSessionKey(sessionKey);
@@ -83,12 +105,12 @@ public class DesktopSessionService {
         session.setOwnerUser(owner);
         session.setStatus("ACTIVE");
         session.setTokenHash(tokenHash);
+        session.setGuacamoleConnectionId(connectionId);
         session.setExpiresAt(expiresAt);
         session.setLastHeartbeatAt(now);
         session.setCreatedAt(now);
         sessionMapper.insert(session);
 
-        String launchUrl = guacamoleBaseUrl + "/#/?token=" + signedToken;
         return new DesktopSessionTicket(
                 session.getId(),
                 sessionKey,
@@ -113,6 +135,7 @@ public class DesktopSessionService {
         if (session.getExpiresAt().isBefore(now)) {
             session.setStatus("EXPIRED");
             sessionMapper.updateById(session);
+            cleanupGuacamoleConnection(session);
             throw new BusinessException("远程桌面会话已超时回收，请重新申请连接");
         }
         session.setLastHeartbeatAt(now);
@@ -124,6 +147,7 @@ public class DesktopSessionService {
         DesktopSession session = getBySessionKey(sessionKey);
         session.setStatus("REVOKED");
         sessionMapper.updateById(session);
+        cleanupGuacamoleConnection(session);
         return session;
     }
 
@@ -138,6 +162,7 @@ public class DesktopSessionService {
             if (expired || idleTooLong) {
                 s.setStatus("EXPIRED");
                 sessionMapper.updateById(s);
+                cleanupGuacamoleConnection(s);
                 reaped++;
             }
         }
@@ -146,6 +171,22 @@ public class DesktopSessionService {
 
     public DesktopSession getRequiredBySessionKey(String sessionKey) {
         return getBySessionKey(sessionKey);
+    }
+
+    private void cleanupGuacamoleConnection(DesktopSession session) {
+        if (!"guacamole".equals(desktopMode)) {
+            return;
+        }
+        String connectionId = session.getGuacamoleConnectionId();
+        if (connectionId == null || connectionId.isBlank()) {
+            return;
+        }
+        try {
+            guacamoleRestClient.deleteConnection(connectionId);
+        } catch (Exception ex) {
+            log.warn("回收 Guacamole 连接失败 sessionKey={} connectionId={}: {}",
+                    session.getSessionKey(), connectionId, ex.getMessage());
+        }
     }
 
     private DesktopSession getBySessionKey(String sessionKey) {
