@@ -76,6 +76,14 @@ java -jar simcloud-web\target\simcloud-web-1.0.0-SNAPSHOT.jar `
 | `SIMCLOUD_JWT_EXPIRE_SECONDS` | 登录令牌有效期（秒） | `43200`（12 小时） |
 | `GUACAMOLE_URL` | Guacamole 前端访问地址（生成桌面连接链接） | `http://localhost:8085/guacamole` |
 | `GUACAMOLE_SECRET_KEY` | 桌面会话票据签名密钥 | 开发态默认密钥，生产必须覆盖 |
+| `SIMCLOUD_DESKTOP_MODE` | 远程桌面模式：`mock` / `guacamole`（真实 Guacamole REST API） | `mock` |
+| `GUACAMOLE_API_URL` | Guacamole REST API 地址 | 空（默认 `{GUACAMOLE_URL}/api`） |
+| `GUACAMOLE_SERVICE_USERNAME` | Guacamole 服务账号 | `guacadmin` |
+| `GUACAMOLE_SERVICE_PASSWORD` | Guacamole 服务账号密码 | `guacadmin`（生产必须修改） |
+| `GUACAMOLE_DATA_SOURCE` | Guacamole dataSource | 登录响应自动获取 |
+| `GUACAMOLE_TARGET_USERNAME` | 目标 RDP/VNC 桌面登录用户名 | 空 |
+| `GUACAMOLE_TARGET_PASSWORD` | 目标 RDP/VNC 桌面登录密码 | 空 |
+| `GUACAMOLE_DB_PASSWORD` | docker-compose 中 Guacamole 专用 PostgreSQL 密码 | `guacamole123` |
 | `SIMCLOUD_SLURM_MODE` | Slurm 适配器模式：`mock`（本地模拟）/ `ssh`（真实 Slurm） | `mock` |
 | `SIMCLOUD_SLURM_HOST` | Slurm 控制器/登录节点 SSH 地址（ssh 模式必填） | 空 |
 | `SIMCLOUD_SLURM_PORT` | Slurm 控制器 SSH 端口 | `22` |
@@ -98,6 +106,6 @@ java -jar simcloud-web\target\simcloud-web-1.0.0-SNAPSHOT.jar `
 ## 当前限制
 
 - 仅内置 `admin` / `engineer` 两个演示账号，默认密码与开发态 JWT 密钥写在代码/配置中，生产环境必须通过 `SIMCLOUD_JWT_SECRET` 等环境变量覆盖；暂无注册、改密、用户启停接口及用户管理页面（`/api/v1/auth/users` 仅管理员可查）。
-- Guacamole 网关未部署，目前只签发带签名的连接地址。
+- Guacamole 真实网关通过 `deploy/docker-compose.yml` 的 `desktop` profile 部署（含专用 PostgreSQL、schema 初始化与 JDBC 认证）；浏览器打开连接时仍需在 Guacamole 页面登录一次，或后续接入 JSON/SSO 免登录。
 - Slurm 适配器支持 `mock` / `ssh` 两种模式：`ssh` 模式通过 OpenSSH 执行 `sbatch / sacct / squeue / scancel / tail`，默认仍为 `mock`；LSF 适配器仅用 Mock 验证，未连接真实集群。
 - 前端已配置 Vitest 单元/组件测试（`npm test`，14 个用例）与 vue-router 路由级懒加载（6 个工作区独立 chunk），Element Plus 已改为按需注册组件。

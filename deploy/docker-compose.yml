@@ -41,16 +41,67 @@ services:
     ports:
       - "4822:4822"
 
+  # One-shot: extract Guacamole JDBC PostgreSQL schema into shared volume
+  guacamole-db-init:
+    image: guacamole/guacamole:1.5.5
+    container_name: simcloud-guacamole-db-init
+    profiles: ["desktop", "full"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "/opt/guacamole/bin/initdb.sh --postgresql > /initdb/01-guacamole-schema.sql"
+    volumes:
+      - guac_initdb:/initdb
+
+  guacamole-db:
+    image: pgvector/pgvector:pg16
+    container_name: simcloud-guacamole-db
+    profiles: ["desktop", "full"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guacamole_db
+      POSTGRES_USER: guacamole_user
+      POSTGRES_PASSWORD: ${GUACAMOLE_DB_PASSWORD:-guacamole123}
+    volumes:
+      - ./data/guacamole-pgdata:/var/lib/postgresql/data
+      - guac_initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guacamole_user -d guacamole_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    depends_on:
+      guacamole-db-init:
+        condition: service_completed_successfully
+
   guacamole:
     image: guacamole/guacamole:1.5.5
     container_name: simcloud-guacamole
     profiles: ["desktop", "full"]
     depends_on:
-      - guacd
+      guacd:
+        condition: service_started
+      guacamole-db:
+        condition: service_healthy
     restart: unless-stopped
     environment:
       GUACD_HOSTNAME: guacd
       GUACD_PORT: 4822
-      JSON_SECRET_KEY: ${GUACAMOLE_SECRET_KEY:-4c0b569e4c96df157eee1b65dd0e4d41}
+      POSTGRESQL_ENABLED: "true"
+      POSTGRESQL_HOSTNAME: guacamole-db
+      POSTGRESQL_PORT: "5432"
+      POSTGRESQL_DATABASE: guacamole_db
+      POSTGRESQL_USERNAME: guacamole_user
+      POSTGRESQL_PASSWORD: ${GUACAMOLE_DB_PASSWORD:-guacamole123}
     ports:
       - "8085:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+volumes:
+  guac_initdb:

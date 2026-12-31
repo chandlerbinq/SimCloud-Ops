@@ -48,8 +48,8 @@ simcloud:
     mode: ${SIMCLOUD_DESKTOP_MODE:mock}
     guacamole-url: ${GUACAMOLE_URL:http://localhost:8085/guacamole}
     guacamole-api-url: ${GUACAMOLE_API_URL:}
-    guacamole-service-username: ${GUACAMOLE_SERVICE_USERNAME:}
-    guacamole-service-password: ${GUACAMOLE_SERVICE_PASSWORD:}
+    guacamole-service-username: ${GUACAMOLE_SERVICE_USERNAME:guacadmin}
+    guacamole-service-password: ${GUACAMOLE_SERVICE_PASSWORD:guacadmin}
     guacamole-data-source: ${GUACAMOLE_DATA_SOURCE:}
     target-username: ${GUACAMOLE_TARGET_USERNAME:}
     target-password: ${GUACAMOLE_TARGET_PASSWORD:}
