@@ -95,6 +95,7 @@ services:
       POSTGRESQL_HOSTNAME: guacamole-db
       POSTGRESQL_PORT: "5432"
       POSTGRESQL_DATABASE: guacamole_db
+      POSTGRESQL_USER: guacamole_user
       POSTGRESQL_USERNAME: guacamole_user
       POSTGRESQL_PASSWORD: ${GUACAMOLE_DB_PASSWORD:-guacamole123}
     ports:
