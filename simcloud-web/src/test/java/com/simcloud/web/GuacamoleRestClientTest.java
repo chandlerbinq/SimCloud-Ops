@@ -102,6 +102,8 @@ class GuacamoleRestClientTest {
         assertThat(body.path("parameters").path("hostname").asText()).isEqualTo("192.0.2.50");
         assertThat(body.path("parameters").path("port").asText()).isEqualTo("3389");
         assertThat(body.path("parameters").path("ignore-cert").asText()).isEqualTo("true");
+        assertThat(body.has("attributes")).isTrue();
+        assertThat(body.path("attributes").isObject()).isTrue();
 
         String launchUrl = client.buildLaunchUrl(identifier);
         assertThat(launchUrl).isEqualTo(baseUrl + "/#/client/NDI=");

@@ -99,6 +99,7 @@ public class GuacamoleRestClient {
         body.put("name", "simcloud-" + sessionKey);
         body.put("protocol", protocol.name().toLowerCase());
         body.put("parameters", parameters);
+        body.put("attributes", Map.of());
 
         String path = "/session/data/" + encodePathSegment(currentDataSource()) + "/connections";
         HttpResponse<String> resp = sendAuthorized("POST", path, body);
